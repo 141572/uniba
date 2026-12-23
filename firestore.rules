@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Profil mahasiswa: users/{nim}
+    match /users/{nim} {
+      // Semua user yang login boleh membaca profil (dipakai Mode Kaprodi)
+      allow read: if request.auth != null;
+      // Hanya pemilik akun (email login = <nim>@mhs.uniba.ac.id) yang boleh menulis
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == nim + '@mhs.uniba.ac.id';
+    }
+
+    // Pengajuan judul skripsi
+    match /pengajuan_skripsi/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      // Update status (Mode Kaprodi) & hapus: user yang login
+      allow update, delete: if request.auth != null;
+    }
+  }
+}

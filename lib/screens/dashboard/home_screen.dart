@@ -5,8 +5,8 @@ import 'package:uniba/screens/dashboard/absensi_screen.dart';
 import 'package:uniba/screens/dashboard/informasi_screen.dart';
 import 'package:uniba/screens/dashboard/input_matakuliah_screen.dart';
 import 'package:uniba/screens/dashboard/jadwal_screen.dart';
-
 import 'package:uniba/screens/dashboard/matakuliah_screen.dart';
+import 'package:uniba/screens/dashboard/pengajuan_skripsi_screen.dart';
 import 'package:uniba/screens/dashboard/profile_screen.dart';
 import 'package:uniba/screens/dashboard/tugas_screen.dart';
 import 'package:uniba/services/auth_service.dart';
@@ -24,7 +24,15 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget _getCurrentPage() {
     switch (_currentPage) {
       case 'Beranda':
-        return HomePage();
+        return HomePage(
+          onOpenPengajuanSkripsi: () {
+            setState(() {
+              _currentPage = 'Pengajuan Skripsi';
+            });
+          },
+        );
+      case 'Pengajuan Skripsi':
+        return const PengajuanSkripsiScreen();
       case 'informasi':
         return InformasiPage();
       case 'Absensi':
@@ -40,7 +48,13 @@ class _DashboardPageState extends State<DashboardPage> {
       case 'Profil':
         return ProfilPage();
       default:
-        return HomePage();
+        return HomePage(
+          onOpenPengajuanSkripsi: () {
+            setState(() {
+              _currentPage = 'Pengajuan Skripsi';
+            });
+          },
+        );
     }
   }
 
@@ -74,13 +88,17 @@ class _DashboardPageState extends State<DashboardPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const CircleAvatar(
-                      radius: 35,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.school,
-                        size: 40,
-                        color: Color(0xFF7494EC),
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/binabangsa.png',
+                        width: 68,
+                        height: 68,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.school,
+                          size: 48,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -93,7 +111,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                     ),
                     Text(
-                      'Sistem Manajemen Kuliah',
+                      'Sistem Pengajuan Skripsi & Kuliah',
                       style: GoogleFonts.poppins(
                         color: Colors.white.withOpacity(0.9),
                         fontSize: 12,
@@ -114,7 +132,18 @@ class _DashboardPageState extends State<DashboardPage> {
                 },
               ),
               _buildDrawerItem(
-                icon: Icons.home,
+                icon: Icons.find_in_page_rounded,
+                title: 'Pengajuan Skripsi (AI)',
+                isSelected: _currentPage == 'Pengajuan Skripsi',
+                onTap: () {
+                  setState(() {
+                    _currentPage = 'Pengajuan Skripsi';
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+              _buildDrawerItem(
+                icon: Icons.info_outline,
                 title: 'informasi Seputar Uniba',
                 isSelected: _currentPage == 'informasi',
                 onTap: () {
@@ -179,7 +208,6 @@ class _DashboardPageState extends State<DashboardPage> {
                   Navigator.pop(context);
                 },
               ),
-
               const Divider(),
               _buildDrawerItem(
                 icon: Icons.person,
@@ -292,7 +320,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
 // ==================== HALAMAN BERANDA ====================
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  final VoidCallback? onOpenPengajuanSkripsi;
+
+  const HomePage({super.key, this.onOpenPengajuanSkripsi});
 
   @override
   Widget build(BuildContext context) {
@@ -319,40 +349,103 @@ class HomePage extends StatelessWidget {
                   Center(
                     child: Column(
                       children: [
-                        Image.asset(
-                          'assets/binabangsa.png',
-                          height: 100,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Icon(
-                              Icons.school,
-                              size: 100,
-                              color: Colors.white,
+                        ClipOval(
+                          child: Image.asset(
+                            'assets/binabangsa.png',
+                            width: 100,
+                            height: 100,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.school,
+                                size: 100,
+                                color: Color(0xFF7494EC),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        FutureBuilder(
+                          future: AuthService().getCurrentUser(),
+                          builder: (context, snapshot) {
+                            final namaUser =
+                                snapshot.data?.nama ??
+                                'Muhammad Febri Adi Nugroho';
+                            final nimUser = snapshot.data?.nim ?? '14012300005';
+                            final prodiUser =
+                                snapshot.data?.prodi ?? 'Teknik Informatika';
+                            return Column(
+                              children: [
+                                Text(
+                                  'Selamat Datang, $namaUser!',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: isMobile ? 15 : 28,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(
+                                      0xFF7494EC,
+                                    ).withOpacity(0.12),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Text(
+                                    'NIM: $nimUser • $prodiUser',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF7494EC),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             );
                           },
                         ),
-                        const SizedBox(height: 20),
-                        Text(
-                          'Selamat Datang, Muhammad Febri Adi Nugroho!',
-                          style: GoogleFonts.poppins(
-                            fontSize: isMobile ? 15 : 28,
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
                         const SizedBox(height: 10),
                         Text(
-                          'Hasil Selama Prakuliah Universitas Bina Bangsa',
+                          'Sistem Akademik & Pengajuan Judul Skripsi Universitas Bina Bangsa',
                           style: GoogleFonts.poppins(
                             fontSize: isMobile ? 14 : 16,
                             color: Colors.black87,
                           ),
                           textAlign: TextAlign.center,
                         ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: onOpenPengajuanSkripsi,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF7494EC),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          icon: const Icon(Icons.auto_awesome, size: 18),
+                          label: Text(
+                            'Ajukan & Cek Kemiripan Judul Skripsi (AI)',
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 32),
 
                   // Statistik Cards
                   GridView.count(
@@ -429,6 +522,9 @@ class HomePage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 15),
+                        _buildActivityItem(
+                          'Pengajuan Judul Skripsi AI siap digunakan',
+                        ),
                         _buildActivityItem('3 Kuliah dijadwalkan'),
                         _buildActivityItem('2 Tugas mendekati deadline'),
                         _buildActivityItem('1 Pengingat aktif'),
@@ -505,5 +601,3 @@ class HomePage extends StatelessWidget {
     );
   }
 }
-
-// ==================== HALAMAN PROFIL ====================

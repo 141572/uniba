@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:uniba/database/database_helper.dart';
 import 'package:uniba/models/user.dart';
 import 'package:uniba/screens/dashboard/edit_profile_screen.dart';
+import 'package:uniba/services/auth_service.dart';
 
 class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key});
@@ -21,6 +22,7 @@ class _ProfilPageState extends State<ProfilPage> {
   File? _profileImage;
   bool _isLoading = true;
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  final AuthService _authService = AuthService();
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -31,18 +33,46 @@ class _ProfilPageState extends State<ProfilPage> {
 
   Future<void> _loadUserData() async {
     try {
-      final user = await _dbHelper.getUserByNim('14012300005');
-      if (user != null) {
-        setState(() {
-          _user = user;
-          // Load profile image jika ada
-          if (user.fotoProfil != null && user.fotoProfil!.isNotEmpty) {
-            _profileImage = File(user.fotoProfil!);
-          }
-        });
-      }
+      final user =
+          await _authService.getCurrentUser() ??
+          await _dbHelper.getUserByNim('14012300005') ??
+          User(
+            id: 1,
+            nim: '14012300005',
+            password: 'password123',
+            nama: 'Muhammad Febri Adi Nugroho',
+            email: 'febri@uniba.ac.id',
+            telepon: '+62 812 3456 7890',
+            prodi: 'Teknik Informatika',
+            semester: 'Semester 5',
+            alamat: 'Jl. Raya Serang No. 123, Banten',
+            fotoProfil: null,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          );
+      setState(() {
+        _user = user;
+        if (user.fotoProfil != null && user.fotoProfil!.isNotEmpty) {
+          _profileImage = File(user.fotoProfil!);
+        }
+      });
     } catch (e) {
-      print('Error loading user data: $e');
+      setState(() {
+        _user = User(
+          id: 1,
+          nim: '14012300005',
+          password: 'password123',
+          nama: 'Muhammad Febri Adi Nugroho',
+          email: 'febri@uniba.ac.id',
+          telepon: '+62 812 3456 7890',
+          prodi: 'Teknik Informatika',
+          semester: 'Semester 5',
+          alamat: 'Jl. Raya Serang No. 123, Banten',
+          fotoProfil: null,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+      });
     } finally {
       setState(() {
         _isLoading = false;

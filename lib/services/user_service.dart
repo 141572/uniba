@@ -1,6 +1,7 @@
 import 'package:uniba/models/user.dart';
 
 import '../database/database_helper.dart';
+import 'auth_service.dart';
 
 class UserService {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
@@ -55,17 +56,12 @@ class UserService {
     required String newPassword,
   }) async {
     try {
-      final user = await _dbHelper.getUserById(userId);
-      if (user == null) return false;
-
-      // Verify old password
-      if (user.password != oldPassword) {
-        return false;
-      }
-
-      final updatedUser = user.copyWith(password: newPassword);
-      await _dbHelper.updateUser(updatedUser);
-      return true;
+      // Password dikelola oleh Firebase Authentication
+      final result = await AuthService().changePassword(
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+      );
+      return result.success;
     } catch (e) {
       print('Error updating password: $e');
       return false;
